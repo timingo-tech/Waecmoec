@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAEC Mock Quiz - Timingo Tech</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --background-light: #f8f9fa;
+            --text-dark: #343a40;
+            --border-radius: 8px;
+        }
+        body { font-family: 'Arial', sans-serif; background-color: var(--background-light); color: var(--text-dark); margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;}
+        .container { width: 95%; max-width: 900px; background-color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 20px; margin:30px 0; border-radius:var(--border-radius);}
+        header { text-align: center; padding-bottom: 15px; border-bottom: 3px solid var(--primary-color); margin-bottom: 20px;}
+        header h1 { color: var(--primary-color); margin: 5px 0;}
+        .timer-bar { background-color: #dee2e6; border-radius:var(--border-radius); margin-top:15px; overflow:hidden;}
+        #timer { background-color: var(--error-color); color: white; padding: 5px 10px; text-align: center; width: 100%; transition: width 0.5s linear;}
+        #subject-selection { display: flex; justify-content: center; gap:10px; flex-wrap:wrap; margin-bottom:20px;}
+        .subject-btn { padding:10px 15px; border:2px solid var(--primary-color); background:#fff; color:var(--primary-color); border-radius:var(--border-radius); cursor:pointer; font-weight:bold; transition:all 0.3s;}
+        .subject-btn:hover, .subject-btn.active { background-color: var(--primary-color); color: white;}
+        #quiz-area { padding: 15px; border: 1px solid #ced4da; border-radius:var(--border-radius); min-height:300px;}
+        #question-number { font-size:1.1em; font-weight:bold; color:var(--primary-color); margin-bottom:10px;}
+        #question-text { font-size:1.2em; margin-bottom:20px;}
+        .option-group { display: grid; gap:10px;}
+        .option-btn { display:block; width:100%; padding:12px 15px; text-align:left; border:1px solid var(--secondary-color); background:#fff; color:var(--text-dark); border-radius:var(--border-radius); cursor:pointer; transition: background-color 0.2s, border-color 0.2s;}
+        .option-btn:hover { background-color: var(--background-light); border-color: var(--primary-color);}
+        .option-btn.selected { background:#e9ecef; border-color:var(--primary-color);}
+        #navigation-area { display: flex; justify-content:space-between; margin-top:20px;}
+        .nav-btn { padding:10px 20px; background:var(--primary-color); color:white; border:none; border-radius: var(--border-radius); cursor:pointer; font-weight:bold; opacity:1; transition: opacity 0.3s;}
+        .nav-btn:disabled { background:var(--secondary-color); cursor:not-allowed;}
+        #results-page { text-align:center; padding:40px 20px; display:none;}
+        #results-page h2 { color:var(--success-color); margin-bottom:20px;}
+        .score-display { font-size:2em; font-weight:bold; color:var(--primary-color); margin:15px 0;}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>WAEC Mock Quiz</h1>
+            <p>Subject: <span id="current-subject">Literature in English</span></p>
+            <div class="timer-bar">
+                <div id="timer">10:00</div>
+            </div>
+        </header>
+        <main>
+            <div id="subject-selection">
+                <button class="subject-btn active" data-subject="Literature">Literature in English</button>
+                <button class="subject-btn" data-subject="Mathematics">Mathematics</button>
+                <button class="subject-btn" data-subject="Government">Government</button>
+                <button class="subject-btn" data-subject="English">English</button>
+                <button class="subject-btn" data-subject="Biology">Biology</button>
+                <button class="subject-btn" data-subject="Computer">Computer Studies</button>
+                <button class="subject-btn" data-subject="Economics">Economics</button>
+                <button class="subject-btn" data-subject="Yoruba">Yoruba</button>
+            </div>
+            <div id="quiz-area">
+                <div id="question-number">Question 1 of 60</div>
+                <div id="question-text"></div>
+                <div class="option-group" id="options-container"></div>
+            </div>
+            <div id="navigation-area">
+                <button class="nav-btn" id="prev-btn" disabled>Previous</button>
+                <button class="nav-btn" id="next-btn">Next</button>
+                <button class="nav-btn" id="submit-btn" style="background-color: var(--success-color); display:none;">Submit Quiz</button>
+            </div>
+            <div id="results-page">
+                <h2>Quiz Complete!</h2>
+                <p>Thank you for completing the <span id="result-subject"></span> quiz.</p>
+                <div class="score-display">Your Score: <span id="final-score">0</span> / 60</div>
+                <p>Correct Answers: <span id="correct-count">0</span></p>
+                <p>Missed Questions: <span id="missed-count">0</span></p>
+            </div>
+        </main>
+    </div>
+    <script>
+        const allQuestions = {
+            "Literature": [
+                {
+                    q: "The struggle between two characters in a novel is an example of which literary device?",
+                    options: {A: "Foreshadowing", B: "Conflict", C: "Irony", D: "Theme"},
+                    answer: "B"
+                },
+                {
+                    q: "What is a sonnet?",
+                    options: {A: "A 10-line poem with an AABB rhyme scheme", B: "A 14-line poem with a specific rhyme scheme", C: "A short story with a moral lesson", D: "A type of dramatic monologue"},
+                    answer: "B"
+                },
+                // Add 58 more Literature questions here to reach 60...
+                {
+                    q: "Placeholder Question 60 for Literature?",
+                    options: {A: "Option A", B: "Option B", C: "Option C", D: "Option D"},
+                    answer: "C"
+                }
+            ],
+            "Mathematics": [
+                {
+                    q: "What is 2 + 2?",
+                    options: {A: "3", B: "4", C: "5", D: "6"},
+                    answer: "B"
+                },
+                // Add up to 60 Mathematics questions here!
+                {
+                    q: "Placeholder Question 60 for Mathematics?",
+                    options: {A: "Option A", B: "Option B", C: "Option C", D: "Option D"},
+                    answer: "A"
+                }
+            ],
+            "Government": [
+                {
+                    q: "Which organ of government is responsible for making laws?",
+                    options: {A: "Executive", B: "Judiciary", C: "Legislature", D: "Government"},
+                    answer: "C"
+                },
+                // Add up to 60 Government questions here!
+                {
+                    q: "Placeholder Question 60 for Government?",
+                    options: {A: "Option A", B: "Option B", C: "Option C", D: "Option D"},
+                    answer: "B"
+                }
+            ],
+            "English": [
+                {
+                    q: "Which of the following is a noun?",
+                    options: {A: "Quickly", B: "Beautiful", C: "Chair", D: "Run"},
+                    answer: "C"
+                },
+                // Add up to 60 English questions here!
+                {
+                    q: "Placeholder Question 60 for English?",
+                    options: {A: "Option A", B: "Option B", C: "Option C", D: "Option D"},
+                    answer: "D"
+                }
+            ],
+            "Biology": [
+                {
+                    q: "Which organ is responsible for pumping blood in the human body?",
+                    options: {A: "Liver", B: "Heart", C: "Lung", D: "Brain"},
+                    answer: "B"
+                },
+                // Add up to 60 Biology questions here!
+                {
+                    q: "Placeholder Question 60 for Biology?",
+                    options: {A: "Option A", B: "Option B", C: "Option C", D: "Option D"},
+                    answer: "C"
+                }
+            ],
+            "Computer": [],
+            "Economics": [],
+            "Yoruba": []
+        };
+
+        let currentSubject = 'Literature';
+        let currentQuestionIndex = 0;
+        let userAnswers = {};
+        const totalTime = 60 * 10;
+        let timeLeft = totalTime;
+        let timerInterval;
+
+        const quizArea = document.getElementById('quiz-area');
+        const resultsPage = document.getElementById('results-page');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const timerEl = document.getElementById('timer');
+        const timerBarEl = document.querySelector('.timer-bar');
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                const percentage = (timeLeft / totalTime) * 100;
+                timerEl.style.width = `${percentage}%`;
+                timerEl.style.backgroundColor = percentage < 20 ? 'var(--error-color)' : 'var(--primary-color)';
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion(index) {
+            const subjectQuestions = allQuestions[currentSubject];
+            const qData = subjectQuestions[index];
+            const totalQuestions = subjectQuestions.length;
+            if (!qData) return;
+            questionNumberEl.textContent = `Question ${index + 1} of ${totalQuestions}`;
+            questionTextEl.innerHTML = qData.q;
+            optionsContainer.innerHTML = '';
+            Object.keys(qData.options).forEach(key => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'option-btn';
+                optionBtn.dataset.answer = key;
+                optionBtn.innerHTML = `**${key}.** ${qData.options[key]}`;
+                if (userAnswers[index] === key) {
+                    optionBtn.classList.add('selected');
+                }
+                optionBtn.addEventListener('click', () => selectAnswer(index, key, optionBtn));
+                optionsContainer.appendChild(optionBtn);
+            });
+            updateNavigation(totalQuestions);
+        }
+
+        function selectAnswer(qIndex, selectedKey, clickedButton) {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+            userAnswers[qIndex] = selectedKey;
+            clickedButton.classList.add('selected');
+        }
+
+        function updateNavigation(totalQuestions) {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            if (currentQuestionIndex < totalQuestions - 1) {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            } else {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            }
+        }
+
+        function nextQuestion() {
+            const totalQuestions = allQuestions[currentSubject].length;
+            if (currentQuestionIndex < totalQuestions - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            let correctCount = 0;
+            const subjectQuestions = allQuestions[currentSubject];
+            subjectQuestions.forEach((qData, index) => {
+                const userAnswer = userAnswers[index];
+                if (userAnswer === qData.answer) {
+                    correctCount++;
+                }
+            });
+            const totalQuestions = subjectQuestions.length;
+            const missedCount = totalQuestions - correctCount;
+            document.getElementById('result-subject').textContent = currentSubject;
+            document.getElementById('final-score').textContent = correctCount;
+            document.getElementById('correct-count').textContent = correctCount;
+            document.getElementById('missed-count').textContent = missedCount;
+            quizArea.style.display = 'none';
+            document.getElementById('navigation-area').style.display = 'none';
+            timerBarEl.style.display = 'none';
+            resultsPage.style.display = 'block';
+        }
+
+        function initQuiz(subject) {
+            currentSubject = subject;
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            timeLeft = totalTime;
+            quizArea.style.display = 'block';
+            document.getElementById('navigation-area').style.display = 'flex';
+            resultsPage.style.display = 'none';
+            timerBarEl.style.display = 'block';
+            document.getElementById('current-subject').textContent = subject;
+            if (allQuestions[subject] && allQuestions[subject].length > 0) {
+                loadQuestion(currentQuestionIndex);
+                startTimer();
+            } else {
+                questionTextEl.innerHTML = `**No questions loaded for ${subject} yet.** Please add 60 questions to the data.`;
+                optionsContainer.innerHTML = '';
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+
+        document.querySelectorAll('.subject-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                initQuiz(e.target.dataset.subject);
+            });
+        });
+        document.addEventListener('DOMContentLoaded', () => {
+            initQuiz(currentSubject);
+        });
+    </script>
+</body>
+</html>
